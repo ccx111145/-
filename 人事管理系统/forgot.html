@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>忘记密码 | 人事管理系统</title>
+    <link rel="stylesheet" href="css/forgot.css">
+</head>
+<body>
+    <div class="background-container">
+        <div class="bg-shape shape-1"></div>
+        <div class="bg-shape shape-2"></div>
+        <div class="bg-shape shape-3"></div>
+    </div>
+    
+    <div class="forgot-password-container">
+        <div class="forgot-password-card">
+            <div class="logo-section">
+                <div class="logo-circle">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 15V17M6 21H18C19.1046 21 20 20.1046 20 19V13C20 11.8954 19.1046 11 18 11H6C4.89543 11 4 11.8954 4 13V19C4 20.1046 4.89543 21 6 21Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M16 11V7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7V11" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                </div>
+                <h1>重置密码</h1>
+                <p>请输入您的账户信息以重置密码</p>
+            </div>
+            
+            <form class="forgot-password-form">
+                <div class="input-group">
+                    <label for="email">电子邮箱</label>
+                    <input type="email" id="email" placeholder="请输入您注册时使用的电子邮箱">
+                </div>
+                
+                <div class="input-group">
+                    <label for="username">用户名</label>
+                    <input type="text" id="username" placeholder="请输入您的用户名">
+                </div>
+                
+                <div class="verification-method">
+                    <p>选择验证方式：</p>
+                    <div class="method-options">
+                        <div class="method-option">
+                            <input type="radio" id="email-method" name="verification-method" checked>
+                            <label for="email-method">通过电子邮件接收验证码</label>
+                        </div>
+                        <div class="method-option">
+                            <input type="radio" id="sms-method" name="verification-method">
+                            <label for="sms-method">通过短信接收验证码</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="input-group verification-code-group" id="verification-code-group">
+                    <label for="verification-code">验证码</label>
+                    <div class="code-input-container">
+                        <input type="text" id="verification-code" placeholder="请输入验证码">
+                        <button type="button" class="send-code-btn" id="send-code-btn">发送验证码</button>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="new-password">新密码</label>
+                    <input type="password" id="new-password" placeholder="请输入新密码">
+                </div>
+                
+                <div class="input-group">
+                    <label for="confirm-password">确认新密码</label>
+                    <input type="password" id="confirm-password" placeholder="请再次输入新密码">
+                </div>
+                
+                <button type="submit" class="reset-btn">重置密码</button>
+                
+                <div class="back-to-login">
+                    <a href="login.html">返回登录</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sendCodeBtn = document.getElementById('send-code-btn');
+            const emailMethod = document.getElementById('email-method');
+            const smsMethod = document.getElementById('sms-method');
+            const verificationCodeGroup = document.getElementById('verification-code-group');
+            
+            // 发送验证码
+            sendCodeBtn.addEventListener('click', function() {
+                const email = document.getElementById('email').value;
+                const username = document.getElementById('username').value;
+                
+                if (!email || !username) {
+                    alert('请先填写电子邮箱和用户名');
+                    return;
+                }
+                
+                // 禁用按钮并开始倒计时
+                let countdown = 60;
+                sendCodeBtn.disabled = true;
+                sendCodeBtn.textContent = `${countdown}秒后重新发送`;
+                
+                const timer = setInterval(() => {
+                    countdown--;
+                    sendCodeBtn.textContent = `${countdown}秒后重新发送`;
+                    
+                    if (countdown <= 0) {
+                        clearInterval(timer);
+                        sendCodeBtn.disabled = false;
+                        sendCodeBtn.textContent = '发送验证码';
+                    }
+                }, 1000);
+                
+                // 模拟发送验证码
+                setTimeout(() => {
+                    alert('验证码已发送，请查收您的邮箱/手机');
+                }, 1000);
+            });
+            
+            // 验证方式切换
+            emailMethod.addEventListener('change', function() {
+                if (this.checked) {
+                    sendCodeBtn.textContent = '发送邮件验证码';
+                }
+            });
+            
+            smsMethod.addEventListener('change', function() {
+                if (this.checked) {
+                    sendCodeBtn.textContent = '发送短信验证码';
+                }
+            });
+            
+            // 表单提交
+            document.querySelector('.forgot-password-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const newPassword = document.getElementById('new-password').value;
+                const confirmPassword = document.getElementById('confirm-password').value;
+                const verificationCode = document.getElementById('verification-code').value;
+                
+                if (!verificationCode) {
+                    alert('请输入验证码');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    alert('两次输入的密码不一致');
+                    return;
+                }
+                
+                const resetBtn = document.querySelector('.reset-btn');
+                resetBtn.textContent = '重置中...';
+                resetBtn.disabled = true;
+                
+                // 模拟密码重置过程
+                setTimeout(() => {
+                    alert('密码重置成功！请使用新密码登录系统。');
+                    resetBtn.textContent = '重置密码';
+                    resetBtn.disabled = false;
+                    
+                    // 重置成功后跳转到登录页
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1500);
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>

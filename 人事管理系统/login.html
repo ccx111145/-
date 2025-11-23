@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人事管理系统 - 登录</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>人事管理系统</h1>
+            <p>企业人力资源信息管理平台</p>
+        </div>
+        
+        <!-- 添加演示账户信息 -->
+        
+        <div id="message" class="message"></div>
+        
+        <form id="loginForm">
+            <div class="input-group">
+                <input type="text" name="username" id="username" placeholder="用户名" required>
+                <i>👤</i>
+            </div>
+            
+            <div class="input-group">
+                <input type="password" name="password" id="password" placeholder="密码" required>
+                <i>🔒</i>
+            </div>
+            
+            <div class="remember-forgot" style="display: none;">
+                <label class="remember">
+                    <input type="checkbox" name="remember" disabled> 记住我
+                </label>
+                <a href="#" class="forgot-password" onclick="return false;" style="pointer-events: none; color: #999; cursor: not-allowed;">忘记密码?</a>
+            </div>
+            
+            <button type="submit" class="login-btn">登录系统</button>
+            
+            <div class="divider">
+                <span>或使用以下方式登录</span>
+            </div>
+            
+            <div class="qr-wechat-login">
+                <div class="qr-login-btn">
+                    <div class="icon">📱</div>
+                    <span>扫码登录</span>
+                </div>
+                <div class="wechat-login-btn">
+                    <div class="icon">💬</div>
+                    <span>微信登录</span>
+                </div>
+            </div>
+            
+            <div class="register-link">
+                还没有账户? <a href="./register.html">立即注册</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- 微信扫码登录弹窗 -->
+    <div id="wechatQrModal" class="qr-modal" style="display: none;">
+        <div class="qr-modal-content">
+            <div class="qr-modal-header">
+                <h3>微信扫码登录</h3>
+                <button class="qr-modal-close" onclick="closeQrModal()">&times;</button>
+            </div>
+            <div class="qr-modal-body">
+                <div class="qr-code-container">
+                    <div id="qrCodeWrapper" class="qr-code-wrapper">
+                        <img id="qrCodeImage" src="" alt="二维码" style="display: none;">
+                        <div id="qrCodeLoading" class="qr-loading">
+                            <div class="loading-spinner"></div>
+                            <p>正在生成二维码...</p>
+                        </div>
+                    </div>
+                    <div id="qrStatus" class="qr-status">
+                        <p id="qrStatusText">请使用微信扫描二维码</p>
+                    </div>
+                </div>
+                <div class="qr-tips">
+                    <p>📱 使用微信扫描上方二维码</p>
+                    <p>✅ 扫描后请在手机上确认登录</p>
+                    <p>⏱️ 二维码5分钟内有效</p>
+                </div>
+                <!-- 演示模式：用于测试的输入框 -->
+                <div id="demoLoginSection" class="demo-login-section" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid #dee2e6;">
+                    <p style="color: #6c757d; font-size: 12px; margin-bottom: 10px;">演示模式：输入用户名模拟扫码登录</p>
+                    <input type="text" id="demoUsername" placeholder="输入用户名" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 3px; margin-bottom: 10px;">
+                    <button onclick="confirmDemoLogin()" style="width: 100%; padding: 8px; background: #28a745; color: white; border: none; border-radius: 3px; cursor: pointer;">确认登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 等待DOM加载完成后再执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 登录表单提交处理
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const username = document.getElementById('username').value.trim();
+                    const password = document.getElementById('password').value.trim();
+                    
+                    // 简单的登录验证
+                    if(username && password) {
+                        // 显示加载中
+                        showLoading('登录中，请稍候...');
+                        
+                        // 发送AJAX请求到check.php
+                        const formData = new FormData();
+                        formData.append('username', username);
+                        formData.append('password', password);
+                        
+                        // 调试信息
+                        console.log('发送登录请求:', {username, password});
+                        
+                        fetch('php/check.php', {
+                            method: 'POST',
+                            body: formData
+                        })
+                        .then(response => {
+                            console.log('响应状态:', response.status);
+                            if (!response.ok) {
+                                throw new Error('网络响应不正常: ' + response.status);
+                            }
+                            return response.json();
+                        })
+                        .then(data => {
+                            console.log('响应数据:', data);
+                            hideLoading();
+                            
+                            if(data.success) {
+                                // 登录成功 - 显示成功弹窗
+                                showAlert('success', '✅ ' + data.message, function() {
+                                    // 弹窗关闭后跳转
+                                    if (data.redirect) {
+                                        window.location.href = data.redirect;
+                                    } else {
+                                        window.location.href = 'php/main.php';
+                                    }
+                                });
+                            } else {
+                                // 登录失败 - 显示错误弹窗
+                                showAlert('error', '❌ ' + data.message);
+                                
+                                // 错误提示
+                                const inputs = document.querySelectorAll('input[type="text"], input[type="password"]');
+                                inputs.forEach(input => {
+                                    input.classList.add('error');
+                                    
+                                    setTimeout(() => {
+                                        input.classList.remove('error');
+                                    }, 2000);
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            hideLoading();
+                            console.error('Error:', error);
+                            showAlert('error', '❌ 登录过程中发生错误: ' + error.message);
+                        });
+                    } else {
+                        // 输入验证失败
+                        showAlert('warning', '⚠️ 请输入用户名和密码！');
+                        
+                        // 错误提示
+                        const inputs = document.querySelectorAll('input[type="text"], input[type="password"]');
+                        inputs.forEach(input => {
+                            if(!input.value.trim()) {
+                                input.classList.add('warning');
+                                
+                                setTimeout(() => {
+                                    input.classList.remove('warning');
+                                }, 2000);
+                            }
+                        });
+                    }
+                });
+            }
+            
+            
+            // 扫码登录和微信登录按钮事件 - 添加空值检查
+            const qrLoginBtn = document.querySelector('.qr-login-btn');
+            if (qrLoginBtn) {
+                qrLoginBtn.addEventListener('click', function() {
+                    showAlert('info', '📱 请使用手机扫描二维码登录');
+                    // 在实际应用中，这里会显示二维码
+                });
+            }
+            
+            const wechatLoginBtn = document.querySelector('.wechat-login-btn');
+            if (wechatLoginBtn) {
+                wechatLoginBtn.addEventListener('click', function() {
+                    openWechatQrLogin();
+                });
+            }
+            
+            // 添加演示账户快速填充功能
+            const demoAccounts = document.querySelectorAll('.demo-account');
+            if (demoAccounts.length > 0) {
+                demoAccounts.forEach(account => {
+                    account.addEventListener('click', function() {
+                        const username = this.getAttribute('data-username');
+                        const password = this.getAttribute('data-password');
+                        
+                        const usernameInput = document.getElementById('username');
+                        const passwordInput = document.getElementById('password');
+                        
+                        if (usernameInput) usernameInput.value = username || '';
+                        if (passwordInput) passwordInput.value = password || '';
+                        
+                        // 显示提示消息
+                        showAlert('success', `✅ 已自动填充 ${username} 的账户信息`);
+                    });
+                });
+            }
+        });
+        
+        // 显示弹窗函数
+        function showAlert(type, message, callback = null) {
+            // 移除现有的弹窗
+            const existingAlert = document.querySelector('.custom-alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // 创建弹窗元素
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `custom-alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <span class="alert-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️'}</span>
+                <span>${message}</span>
+            `;
+            
+            // 如果是info类型，添加特殊样式
+            if (type === 'info') {
+                alertDiv.style.borderLeft = '3px solid #17a2b8';
+            }
+            
+            // 添加到页面
+            document.body.appendChild(alertDiv);
+            
+            // 自动消失时间根据类型调整
+            const autoCloseTime = type === 'success' ? 2000 : type === 'info' ? 3000 : 4000;
+            
+            // 自动消失
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.style.opacity = '0';
+                    alertDiv.style.transition = 'opacity 0.3s';
+                    setTimeout(() => {
+                        if (alertDiv.parentNode) {
+                            alertDiv.remove();
+                        }
+                        if (callback) callback();
+                    }, 300);
+                }
+            }, autoCloseTime);
+            
+            // 点击弹窗也可以关闭
+            alertDiv.addEventListener('click', function() {
+                this.style.opacity = '0';
+                this.style.transition = 'opacity 0.3s';
+                setTimeout(() => {
+                    if (this.parentNode) {
+                        this.remove();
+                    }
+                    if (callback) callback();
+                }, 300);
+            });
+        }
+        
+        // 微信扫码登录相关变量
+        let qrCheckInterval = null;
+        let currentQrToken = null;
+        
+        // 打开微信扫码登录弹窗
+        function openWechatQrLogin() {
+            const modal = document.getElementById('wechatQrModal');
+            const qrImage = document.getElementById('qrCodeImage');
+            const qrLoading = document.getElementById('qrCodeLoading');
+            const qrStatus = document.getElementById('qrStatusText');
+            const demoSection = document.getElementById('demoLoginSection');
+            
+            // 显示弹窗
+            modal.style.display = 'flex';
+            
+            // 重置状态
+            qrImage.style.display = 'none';
+            qrLoading.style.display = 'block';
+            qrStatus.textContent = '正在生成二维码...';
+            demoSection.style.display = 'none';
+            
+            // 停止之前的轮询
+            if (qrCheckInterval) {
+                clearInterval(qrCheckInterval);
+                qrCheckInterval = null;
+            }
+            
+            // 生成二维码
+            fetch('php/wechat_qr.php?action=generate')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        currentQrToken = data.token;
+                        qrImage.src = data.qr_code_url;
+                        qrImage.style.display = 'block';
+                        qrLoading.style.display = 'none';
+                        qrStatus.textContent = '请使用微信扫描二维码';
+                        demoSection.style.display = 'block'; // 显示演示输入框
+                        
+                        // 开始轮询检查扫码状态
+                        startQrCheck();
+                    } else {
+                        qrLoading.style.display = 'none';
+                        qrStatus.textContent = '生成二维码失败: ' + data.message;
+                        showAlert('error', '❌ 生成二维码失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    qrLoading.style.display = 'none';
+                    qrStatus.textContent = '生成二维码失败';
+                    showAlert('error', '❌ 生成二维码失败: ' + error.message);
+                });
+        }
+        
+        // 关闭二维码弹窗
+        function closeQrModal() {
+            const modal = document.getElementById('wechatQrModal');
+            modal.style.display = 'none';
+            
+            // 停止轮询
+            if (qrCheckInterval) {
+                clearInterval(qrCheckInterval);
+                qrCheckInterval = null;
+            }
+            
+            currentQrToken = null;
+        }
+        
+        // 开始轮询检查扫码状态
+        function startQrCheck() {
+            if (!currentQrToken) return;
+            
+            qrCheckInterval = setInterval(() => {
+                checkQrStatus();
+            }, 2000); // 每2秒检查一次
+        }
+        
+        // 检查二维码扫码状态
+        function checkQrStatus() {
+            if (!currentQrToken) return;
+            
+            fetch(`php/wechat_qr.php?action=check&token=${currentQrToken}`)
+                .then(response => response.json())
+                .then(data => {
+                    const qrStatus = document.getElementById('qrStatusText');
+                    
+                    if (!data.success) {
+                        if (data.status === 'expired') {
+                            qrStatus.textContent = '二维码已过期，请刷新';
+                            qrStatus.style.color = '#dc3545';
+                            if (qrCheckInterval) {
+                                clearInterval(qrCheckInterval);
+                                qrCheckInterval = null;
+                            }
+                        }
+                        return;
+                    }
+                    
+                    const status = data.status;
+                    
+                    if (status === 'waiting') {
+                        qrStatus.textContent = '等待扫码...';
+                        qrStatus.style.color = '#6c757d';
+                    } else if (status === 'scanned') {
+                        qrStatus.textContent = '已扫码，等待确认...';
+                        qrStatus.style.color = '#ffc107';
+                    } else if (status === 'confirmed') {
+                        qrStatus.textContent = '已确认，正在登录...';
+                        qrStatus.style.color = '#28a745';
+                        
+                        // 停止轮询
+                        if (qrCheckInterval) {
+                            clearInterval(qrCheckInterval);
+                            qrCheckInterval = null;
+                        }
+                        
+                        // 完成登录
+                        completeQrLogin();
+                    }
+                })
+                .catch(error => {
+                    console.error('检查扫码状态失败:', error);
+                });
+        }
+        
+        // 完成二维码登录
+        function completeQrLogin() {
+            if (!currentQrToken) return;
+            
+            const formData = new FormData();
+            formData.append('token', currentQrToken);
+            formData.append('action', 'login');
+            
+            fetch('php/wechat_qr.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('success', '✅ ' + data.message, function() {
+                            closeQrModal();
+                            if (data.redirect) {
+                                window.location.href = data.redirect;
+                            } else {
+                                window.location.href = 'php/main.php';
+                            }
+                        });
+                    } else {
+                        showAlert('error', '❌ ' + data.message);
+                        const qrStatus = document.getElementById('qrStatusText');
+                        qrStatus.textContent = '登录失败: ' + data.message;
+                        qrStatus.style.color = '#dc3545';
+                    }
+                })
+                .catch(error => {
+                    showAlert('error', '❌ 登录失败: ' + error.message);
+                });
+        }
+        
+        // 演示模式：确认登录
+        function confirmDemoLogin() {
+            const username = document.getElementById('demoUsername').value.trim();
+            
+            if (!username) {
+                showAlert('warning', '⚠️ 请输入用户名');
+                return;
+            }
+            
+            if (!currentQrToken) {
+                showAlert('error', '❌ 二维码已过期，请刷新');
+                return;
+            }
+            
+            // 模拟扫码确认
+            const formData = new FormData();
+            formData.append('token', currentQrToken);
+            formData.append('username', username);
+            formData.append('action', 'confirm');
+            
+            const qrStatus = document.getElementById('qrStatusText');
+            qrStatus.textContent = '正在确认登录...';
+            qrStatus.style.color = '#ffc107';
+            
+            fetch('php/wechat_qr.php', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        qrStatus.textContent = '已确认，等待登录...';
+                        qrStatus.style.color = '#28a745';
+                        // 立即检查状态，触发登录
+                        setTimeout(() => {
+                            checkQrStatus();
+                        }, 500);
+                    } else {
+                        showAlert('error', '❌ ' + data.message);
+                        qrStatus.textContent = '确认失败: ' + data.message;
+                        qrStatus.style.color = '#dc3545';
+                    }
+                })
+                .catch(error => {
+                    showAlert('error', '❌ 确认失败: ' + error.message);
+                });
+        }
+        
+        // 点击弹窗外部关闭
+        document.getElementById('wechatQrModal')?.addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeQrModal();
+            }
+        });
+        
+        // 显示加载中
+        function showLoading(message = '处理中...') {
+            // 移除现有的加载层
+            const existingLoader = document.querySelector('.loading-overlay');
+            if (existingLoader) {
+                existingLoader.remove();
+            }
+            
+            const loader = document.createElement('div');
+            loader.className = 'loading-overlay';
+            loader.innerHTML = `
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <div>${message}</div>
+                </div>
+            `;
+            
+            document.body.appendChild(loader);
+        }
+        
+        // 隐藏加载中
+        function hideLoading() {
+            const loader = document.querySelector('.loading-overlay');
+            if (loader) {
+                loader.remove();
+            }
+        }
+    </script>
+</body>
+</html>

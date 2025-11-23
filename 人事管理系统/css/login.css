@@ -1,0 +1,527 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+}
+
+body {
+    background: #f5f7fa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.login-container {
+    background: #ffffff;
+    border-radius: 3px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border: 1px solid #dee2e6;
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    position: relative;
+    z-index: 1;
+}
+
+.logo {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.logo h1 {
+    color: #495057;
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.logo p {
+    color: #6c757d;
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+.input-group {
+    position: relative;
+    margin-bottom: 20px;
+    z-index: 1;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px 40px 10px 12px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    color: #333;
+    font-size: 14px;
+    outline: none;
+    position: relative;
+    z-index: 2;
+    transition: border-color 0.2s ease;
+}
+
+.input-group input:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+.input-group input.error {
+    border-color: #dc3545;
+}
+
+.input-group input.warning {
+    border-color: #ffc107;
+}
+
+.input-group input::placeholder {
+    color: #999;
+}
+
+.input-group i {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 16px;
+    pointer-events: none;
+    z-index: 3;
+    user-select: none;
+}
+
+.remember-forgot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    color: #495057;
+    cursor: pointer;
+}
+
+.remember input {
+    margin-right: 6px;
+    cursor: pointer;
+}
+
+.forgot {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.forgot:hover {
+    text-decoration: underline;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 10px 20px;
+    background: #007bff;
+    border: 1px solid #007bff;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    z-index: 10;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.login-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.login-btn:hover:not(:disabled) {
+    background: #0056b3;
+    border-color: #0056b3;
+}
+
+.login-btn:active:not(:disabled) {
+    background: #004085;
+    border-color: #004085;
+}
+
+.login-btn:focus {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 24px 0;
+    color: #999;
+    font-size: 12px;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid #ddd;
+}
+
+.divider span {
+    padding: 0 12px;
+}
+
+.qr-wechat-login {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.qr-login-btn,
+.wechat-login-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 5px;
+    color: #495057;
+    cursor: pointer;
+}
+
+.qr-login-btn:hover,
+.wechat-login-btn:hover {
+    background: #e9ecef;
+    border-color: #adb5bd;
+}
+
+.qr-login-btn .icon,
+.wechat-login-btn .icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.qr-login-btn span,
+.wechat-login-btn span {
+    font-size: 12px;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 20px;
+    color: #495057;
+    font-size: 14px;
+}
+
+.register-link a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+    .login-container {
+        padding: 30px 20px;
+    }
+    
+    .logo h1 {
+        font-size: 20px;
+    }
+}
+
+/* 自定义弹窗样式 */
+.custom-alert {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    margin-left: -100px;
+    padding: 12px 20px;
+    background: #fff;
+    border-radius: 3px;
+    font-size: 14px;
+    z-index: 10000;
+    min-width: 200px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #333;
+}
+
+.alert-icon {
+    font-size: 16px;
+}
+
+.alert-success {
+    border-left: 3px solid #28a745;
+}
+
+.alert-success .alert-icon {
+    color: #28a745;
+}
+
+.alert-error {
+    border-left: 3px solid #dc3545;
+}
+
+.alert-error .alert-icon {
+    color: #dc3545;
+}
+
+.alert-warning {
+    border-left: 3px solid #ffc107;
+}
+
+.alert-warning .alert-icon {
+    color: #ffc107;
+}
+
+/* Loading 遮罩 */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    pointer-events: auto;
+}
+
+/* 确保form和表单元素正常工作 */
+#loginForm {
+    position: relative;
+    z-index: 1;
+}
+
+#loginForm input {
+    cursor: text;
+    user-select: auto;
+}
+
+.loading-content {
+    background: #fff;
+    padding: 30px;
+    border-radius: 3px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border: 1px solid #dee2e6;
+    min-width: 150px;
+}
+
+.loading-spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #6c757d;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 15px;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 微信扫码登录弹窗样式 */
+.qr-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.qr-modal-content {
+    background: #fff;
+    border-radius: 5px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    border: 1px solid #dee2e6;
+    width: 90%;
+    max-width: 400px;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(30px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.qr-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.qr-modal-header h3 {
+    margin: 0;
+    color: #495057;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.qr-modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #6c757d;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    transition: background-color 0.2s ease;
+}
+
+.qr-modal-close:hover {
+    background: #f8f9fa;
+    color: #495057;
+}
+
+.qr-modal-body {
+    padding: 20px;
+}
+
+.qr-code-container {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.qr-code-wrapper {
+    position: relative;
+    display: inline-block;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+    margin-bottom: 15px;
+}
+
+.qr-code-wrapper img {
+    width: 200px;
+    height: 200px;
+    display: block;
+}
+
+.qr-loading {
+    width: 200px;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.qr-loading .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 10px;
+}
+
+.qr-loading p {
+    color: #6c757d;
+    font-size: 14px;
+    margin: 0;
+}
+
+.qr-status {
+    margin-top: 15px;
+}
+
+.qr-status p {
+    color: #6c757d;
+    font-size: 14px;
+    margin: 0;
+    transition: color 0.3s ease;
+}
+
+.qr-tips {
+    background: #f8f9fa;
+    border-radius: 5px;
+    padding: 15px;
+    border: 1px solid #dee2e6;
+}
+
+.qr-tips p {
+    margin: 5px 0;
+    color: #6c757d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.demo-login-section input {
+    font-size: 14px;
+}
+
+.demo-login-section button:hover {
+    background: #218838 !important;
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+    .qr-modal-content {
+        width: 95%;
+        margin: 10px;
+    }
+    
+    .qr-code-wrapper img {
+        width: 180px;
+        height: 180px;
+    }
+    
+    .qr-code-wrapper {
+        padding: 15px;
+    }
+}
