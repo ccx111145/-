@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>点餐系统</title>
+  <link rel="stylesheet" href="css/order.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>今日餐厅 · 点餐系统</h1>
+      <p>轻松下单，极速出餐</p>
+    </div>
+    <div class="status-card">
+      <span class="status-dot"></span>
+      <span>营业中 10:00 - 21:00</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="menu-panel">
+      <div class="panel-header">
+        <h2>菜单</h2>
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="搜索菜品/关键词" />
+        </div>
+      </div>
+      <div class="category-tabs" id="categoryTabs"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <aside class="cart-panel">
+      <div class="panel-header">
+        <h2>我的订单</h2>
+        <span class="order-id" id="orderId"></span>
+      </div>
+
+      <div class="cart-summary">
+        <div class="summary-item">
+          <span>桌号</span>
+          <input id="tableInput" type="text" placeholder="例如 A12" />
+        </div>
+        <div class="summary-item">
+          <span>就餐方式</span>
+          <div class="option-group" id="dineOptions">
+            <button data-value="堂食" class="option active">堂食</button>
+            <button data-value="打包" class="option">打包</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="cart-footer">
+        <div class="cost-line">
+          <span>小计</span>
+          <span id="subtotal">¥0.00</span>
+        </div>
+        <div class="cost-line">
+          <span>服务费 (8%)</span>
+          <span id="serviceFee">¥0.00</span>
+        </div>
+        <div class="cost-line total">
+          <span>应付</span>
+          <span id="total">¥0.00</span>
+        </div>
+        <textarea id="noteInput" placeholder="备注：如少盐、不要香菜"></textarea>
+        <button id="submitOrder" class="primary-btn">提交订单</button>
+        <p class="helper-text" id="helperText">请选择菜品并填写桌号后提交。</p>
+      </div>
+    </aside>
+  </main>
+
+  <section class="recommend-section">
+    <h2>推荐套餐</h2>
+    <div class="recommend-grid" id="recommendGrid"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const menuItems = [
+      {
+        id: 1,
+        name: '秘制烤鸡饭',
+        category: '主食',
+        price: 28,
+        desc: '香嫩烤鸡搭配秘制酱汁',
+        spicy: '微辣',
+        tags: ['招牌', '热销']
+      },
+      {
+        id: 2,
+        name: '黑椒牛柳意面',
+        category: '主食',
+        price: 32,
+        desc: '黑椒浓郁，牛柳多汁',
+        spicy: '不辣',
+        tags: ['人气']
+      },
+      {
+        id: 3,
+        name: '鲜虾蔬菜沙拉',
+        category: '轻食',
+        price: 22,
+        desc: '低卡清爽，搭配油醋汁',
+        spicy: '不辣',
+        tags: ['低脂']
+      },
+      {
+        id: 4,
+        name: '芝士焗红薯',
+        category: '小食',
+        price: 16,
+        desc: '香甜软糯，芝士浓郁',
+        spicy: '不辣',
+        tags: ['推荐']
+      },
+      {
+        id: 5,
+        name: '泰式冬阴功汤',
+        category: '汤品',
+        price: 24,
+        desc: '酸辣开胃，海鲜丰富',
+        spicy: '中辣',
+        tags: ['热汤']
+      },
+      {
+        id: 6,
+        name: '芒果椰奶冻',
+        category: '甜品',
+        price: 18,
+        desc: '清新甜润，清凉解腻',
+        spicy: '不辣',
+        tags: ['新品']
+      },
+      {
+        id: 7,
+        name: '香煎三文鱼',
+        category: '主食',
+        price: 42,
+        desc: '外脆内嫩，搭配香草酱',
+        spicy: '不辣',
+        tags: ['高蛋白']
+      },
+      {
+        id: 8,
+        name: '青柠气泡水',
+        category: '饮品',
+        price: 12,
+        desc: '清爽回甘，冰感十足',
+        spicy: '不辣',
+        tags: ['无糖']
+      }
+    ];
+
+    const recommendSets = [
+      {
+        title: '双人分享套餐',
+        items: ['秘制烤鸡饭', '鲜虾蔬菜沙拉', '青柠气泡水'],
+        price: 68,
+        desc: '适合两人轻松享用'
+      },
+      {
+        title: '轻食能量套餐',
+        items: ['黑椒牛柳意面', '芒果椰奶冻'],
+        price: 45,
+        desc: '工作日快速补能'
+      },
+      {
+        title: '低脂清爽套餐',
+        items: ['鲜虾蔬菜沙拉', '青柠气泡水'],
+        price: 30,
+        desc: '低卡无负担'
+      }
+    ];
+
+    const cart = new Map();
+    const categoryTabs = document.getElementById('categoryTabs');
+    const menuGrid = document.getElementById('menuGrid');
+    const cartItems = document.getElementById('cartItems');
+    const subtotalEl = document.getElementById('subtotal');
+    const serviceFeeEl = document.getElementById('serviceFee');
+    const totalEl = document.getElementById('total');
+    const toast = document.getElementById('toast');
+
+    const formatCurrency = (value) => `¥${value.toFixed(2)}`;
+
+    const buildCategories = () => {
+      const categories = ['全部', ...new Set(menuItems.map(item => item.category))];
+      categoryTabs.innerHTML = '';
+      categories.forEach((category, index) => {
+        const button = document.createElement('button');
+        button.className = `category-tab ${index === 0 ? 'active' : ''}`;
+        button.textContent = category;
+        button.dataset.category = category;
+        button.addEventListener('click', () => {
+          document.querySelectorAll('.category-tab').forEach(tab => tab.classList.remove('active'));
+          button.classList.add('active');
+          renderMenu();
+        });
+        categoryTabs.appendChild(button);
+      });
+    };
+
+    const renderMenu = () => {
+      const searchValue = document.getElementById('searchInput').value.trim();
+      const activeCategory = document.querySelector('.category-tab.active')?.dataset.category || '全部';
+      const filteredItems = menuItems.filter(item => {
+        const matchesCategory = activeCategory === '全部' || item.category === activeCategory;
+        const matchesSearch = item.name.includes(searchValue) || item.desc.includes(searchValue) || item.tags.some(tag => tag.includes(searchValue));
+        return matchesCategory && matchesSearch;
+      });
+
+      menuGrid.innerHTML = '';
+      filteredItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        card.innerHTML = `
+          <div class="menu-card-header">
+            <h3>${item.name}</h3>
+            <span class="price">${formatCurrency(item.price)}</span>
+          </div>
+          <p>${item.desc}</p>
+          <div class="tag-list">
+            ${item.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+            <span class="tag mild">${item.spicy}</span>
+          </div>
+          <button class="ghost-btn" data-id="${item.id}">加入订单</button>
+        `;
+        card.querySelector('button').addEventListener('click', () => addToCart(item.id));
+        menuGrid.appendChild(card);
+      });
+    };
+
+    const renderRecommendations = () => {
+      const container = document.getElementById('recommendGrid');
+      container.innerHTML = '';
+      recommendSets.forEach(set => {
+        const card = document.createElement('div');
+        card.className = 'recommend-card';
+        card.innerHTML = `
+          <h3>${set.title}</h3>
+          <p>${set.desc}</p>
+          <ul>
+            ${set.items.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+          <div class="recommend-footer">
+            <span>${formatCurrency(set.price)}</span>
+            <button class="primary-btn ghost" data-title="${set.title}">一键加入</button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => addSetToCart(set));
+        container.appendChild(card);
+      });
+    };
+
+    const addSetToCart = (set) => {
+      set.items.forEach(itemName => {
+        const menuItem = menuItems.find(item => item.name === itemName);
+        if (menuItem) {
+          addToCart(menuItem.id, true);
+        }
+      });
+      showToast(`${set.title} 已加入订单`);
+    };
+
+    const addToCart = (id, silent = false) => {
+      const current = cart.get(id);
+      if (current) {
+        current.quantity += 1;
+      } else {
+        cart.set(id, { ...menuItems.find(item => item.id === id), quantity: 1 });
+      }
+      renderCart();
+      if (!silent) {
+        showToast('已加入订单');
+      }
+    };
+
+    const updateQuantity = (id, delta) => {
+      const item = cart.get(id);
+      if (!item) return;
+      item.quantity += delta;
+      if (item.quantity <= 0) {
+        cart.delete(id);
+      }
+      renderCart();
+    };
+
+    const renderCart = () => {
+      cartItems.innerHTML = '';
+      if (cart.size === 0) {
+        cartItems.innerHTML = '<p class="empty">还没有选择菜品哦～</p>';
+      }
+
+      let subtotal = 0;
+      cart.forEach(item => {
+        subtotal += item.price * item.quantity;
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <div>
+            <h4>${item.name}</h4>
+            <p>${item.category} · ${formatCurrency(item.price)}</p>
+          </div>
+          <div class="qty-control">
+            <button aria-label="减少" data-id="${item.id}" data-delta="-1">-</button>
+            <span>${item.quantity}</span>
+            <button aria-label="增加" data-id="${item.id}" data-delta="1">+</button>
+          </div>
+        `;
+        row.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => updateQuantity(item.id, Number(btn.dataset.delta)));
+        });
+        cartItems.appendChild(row);
+      });
+
+      const serviceFee = subtotal * 0.08;
+      const total = subtotal + serviceFee;
+      subtotalEl.textContent = formatCurrency(subtotal);
+      serviceFeeEl.textContent = formatCurrency(serviceFee);
+      totalEl.textContent = formatCurrency(total);
+    };
+
+    const showToast = (message) => {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    };
+
+    const handleOrderSubmit = () => {
+      const tableNumber = document.getElementById('tableInput').value.trim();
+      if (cart.size === 0) {
+        showToast('请先选择菜品');
+        return;
+      }
+      if (!tableNumber) {
+        showToast('请填写桌号');
+        return;
+      }
+      showToast('订单已提交，厨房开始制作！');
+    };
+
+    const initOrderId = () => {
+      const code = `NO-${Date.now().toString().slice(-6)}`;
+      document.getElementById('orderId').textContent = code;
+    };
+
+    document.getElementById('searchInput').addEventListener('input', renderMenu);
+    document.getElementById('submitOrder').addEventListener('click', handleOrderSubmit);
+
+    document.querySelectorAll('#dineOptions .option').forEach(option => {
+      option.addEventListener('click', () => {
+        document.querySelectorAll('#dineOptions .option').forEach(btn => btn.classList.remove('active'));
+        option.classList.add('active');
+      });
+    });
+
+    buildCategories();
+    renderMenu();
+    renderCart();
+    renderRecommendations();
+    initOrderId();
+  </script>
+</body>
+</html>
